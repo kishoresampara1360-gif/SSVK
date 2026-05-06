@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "GlobalConfig": {
+      "title": "Global Configuration",
+      "description": "General settings like current academic year",
+      "type": "object",
+      "properties": {
+        "currentAcademicYear": { "type": "string" },
+        "academicYears": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["currentAcademicYear", "academicYears"]
+    },
+    "Student": {
+      "title": "Student Master",
+      "description": "Main student identity record",
+      "type": "object",
+      "properties": {
+        "admissionNumber": { "type": "string" },
+        "name": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "dob": { "type": "string", "format": "date" },
+        "aadhaar": { "type": "string" },
+        "religion": { "type": "string" },
+        "caste": { "type": "string" },
+        "subCaste": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "TC Issued"] }
+      },
+      "required": ["admissionNumber", "name", "status"]
+    },
+    "Admission": {
+      "title": "Admission Record",
+      "description": "Year-specific admission details",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "class": { "type": "string" },
+        "section": { "type": "string" },
+        "dateOfAdmission": { "type": "string" },
+        "medium": { "type": "string" },
+        "transportEnabled": { "type": "boolean" }
+      },
+      "required": ["studentId", "academicYear", "class"]
+    },
+    "FeeSetup": {
+      "title": "Fee Configuration",
+      "description": "Class-wise fee structure for an academic year",
+      "type": "object",
+      "properties": {
+        "academicYear": { "type": "string" },
+        "class": { "type": "string" },
+        "feeHeads": {
+          "type": "object",
+          "properties": {
+            "tuitionFee": { "type": "number" },
+            "admissionFee": { "type": "number" },
+            "examFee": { "type": "number" },
+            "annualFee": { "type": "number" },
+            "computerFee": { "type": "number" },
+            "transportFee": { "type": "number" }
+          }
+        }
+      }
+    },
+    "FeePayment": {
+      "title": "Fee Payment",
+      "description": "A transaction log for fee payments",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "mode": { "type": "string" },
+        "feeType": { "type": "string" },
+        "remarks": { "type": "string" }
+      }
+    },
+    "Vehicle": {
+      "title": "Vehicle Registration",
+      "description": "School buses and vehicles",
+      "type": "object",
+      "properties": {
+        "vehicleNumber": { "type": "string" },
+        "vehicleType": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "capacity": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "config/global": { "schema": "GlobalConfig", "description": "Global school settings" },
+    "students/{studentId}": { "schema": "Student", "description": "Student master records" },
+    "admissions/{admissionId}": { "schema": "Admission", "description": "Year-wise student entries" },
+    "feeSetup/{setupId}": { "schema": "FeeSetup", "description": "Fee structures" },
+    "payments/{paymentId}": { "schema": "FeePayment", "description": "Fee receipts" },
+    "vehicles/{vehicleId}": { "schema": "Vehicle", "description": "School vehicles" }
+  }
+}

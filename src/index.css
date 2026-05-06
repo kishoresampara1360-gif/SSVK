@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  @media print {
+    /* Hide layout elements that aren't the form */
+    nav, aside, footer, .no-print, button, .sticky {
+      display: none !important;
+    }
+
+    /* Reset main container for printing */
+    main {
+       margin: 0 !important;
+       padding: 0 !important;
+       display: block !important;
+    }
+
+    /* Force the form to be full width and remove scrollbars */
+    body {
+      background: white !important;
+      color: black !important;
+      overflow: visible !important;
+    }
+
+    /* Page size and margins */
+    @page {
+      size: A4;
+      margin: 15mm;
+    }
+
+    /* Ensure sections don't break awkwardly across pages */
+    section {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      border: 1px solid #e2e8f0 !important;
+      margin-bottom: 2rem !important;
+    }
+
+    .max-w-5xl {
+      max-width: none !important;
+    }
+
+    /* Make inputs look like blanks for printing */
+    input, select, textarea {
+      border: none !important;
+      border-bottom: 1px solid #cbd5e1 !important;
+      background: transparent !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
+    label {
+      color: #475569 !important;
+      font-weight: 600 !important;
+    }
+  }
+}
+
+.pdf-generating .no-print, 
+.pdf-generating nav, 
+.pdf-generating aside,
+.pdf-generating button,
+.pdf-generating .sticky {
+  display: none !important;
+}
+
+.pdf-generating .pdf-visible {
+  display: block !important;
+}
+
+.pdf-generating main {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.pdf-generating {
+  background: white !important;
+  color: #0f172a !important; /* Standard Slate 900 HEX */
+}
+
+/* Fallback colors for PDF library compatibility (it doesn't support oklch) */
+.pdf-generating * {
+  color: inherit;
+  border-color: #e2e8f0 !important; /* Slate 200 */
+}
+
+.pdf-generating .text-slate-900 { color: #0f172a !important; }
+.pdf-generating .text-slate-800 { color: #1e293b !important; }
+.pdf-generating .text-slate-600 { color: #475569 !important; }
+.pdf-generating .text-slate-500 { color: #64748b !important; }
+.pdf-generating .text-slate-400 { color: #94a3b8 !important; }
+.pdf-generating .bg-slate-50 { background-color: #f8fafc !important; }
+.pdf-generating .border-slate-200 { border-color: #e2e8f0 !important; }
+.pdf-generating .border-slate-900 { border-color: #0f172a !important; }
+
+.pdf-generating input, 
+.pdf-generating select, 
+.pdf-generating textarea {
+  border: none !important;
+  border-bottom: 1px solid #cbd5e1 !important;
+  background: transparent !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  color: #1e293b !important;
+}

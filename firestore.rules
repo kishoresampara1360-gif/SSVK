@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'kishoresampara1360@gmail.com';
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/staff/$(request.auth.uid)).data;
+    }
+    
+    function hasRole(role) {
+      return isSignedIn() && (isBootstrappedAdmin() || (exists(/databases/$(database)/documents/staff/$(request.auth.uid)) && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == role));
+    }
+    
+    function isAdmin() {
+      return isBootstrappedAdmin() || hasRole('Admin') || hasRole('Principal');
+    }
+
+    function isOfficeStaff() {
+      return isAdmin() || hasRole('Office Staff') || hasRole('Clerk');
+    }
+
+    function isAccountant() {
+      return isAdmin() || hasRole('Accountant');
+    }
+
+    function isTransportManager() {
+      return isAdmin() || hasRole('Transport Manager');
+    }
+
+    // Collections
+    match /test/connection {
+      allow read: if isSignedIn();
+    }
+
+    match /config/global {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /staff/{staffId} {
+      allow read: if isSignedIn();
+      allow create: if isAdmin() || (isSignedIn() && request.auth.uid == staffId);
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == staffId);
+      allow delete: if isAdmin();
+    }
+
+    match /students/{studentId} {
+      allow read: if isSignedIn();
+      allow write: if isOfficeStaff();
+    }
+
+    match /admissions/{admissionId} {
+      allow read: if isSignedIn();
+      allow write: if isOfficeStaff();
+    }
+    
+    match /feeSetup/{setupId} {
+      allow read: if isSignedIn();
+      allow write: if isAccountant();
+    }
+    
+    match /payments/{paymentId} {
+      allow read: if isSignedIn();
+      allow create: if isAccountant();
+      allow update, delete: if isAdmin();
+    }
+
+    match /staff_attendance/{attendanceId} {
+      allow read, write: if isAdmin() || isOfficeStaff();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read, write: if isOfficeStaff() || isAdmin();
+    }
+
+    match /staff_salaries/{salaryId} {
+      allow read: if isSignedIn();
+      allow write: if isAccountant();
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if isSignedIn();
+      allow write: if isTransportManager();
+    }
+
+    match /routes/{routeId} {
+      allow read: if isSignedIn();
+      allow write: if isTransportManager();
+    }
+
+    match /attendance_student/{attendanceId} {
+      allow read: if isSignedIn();
+      allow write: if hasRole('Teacher') || isOfficeStaff();
+    }
+    
+    match /attendance_staff/{attendanceId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /exams/{examId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isOfficeStaff();
+    }
+
+    match /marks/{markId} {
+      allow read: if isSignedIn();
+      allow write: if hasRole('Teacher') || isOfficeStaff();
+    }
+
+    match /settings/{settingId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+  }
+}
